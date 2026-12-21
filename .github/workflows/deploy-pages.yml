@@ -28,7 +28,14 @@ jobs:
         env:
           PUPPETEER_SKIP_DOWNLOAD: "1"
       - name: Build
-        run: npx vite build --base=/gods-eye-view/
+        run: |
+          npx vite build --base=/gods-eye-view/
+          # vite-plugin-cesium copies Cesium into dist/<base>/cesium when base is a subpath;
+          # move it back to the site root so /gods-eye-view/cesium/* resolves on Pages.
+          if [ -d dist/gods-eye-view/cesium ]; then
+            mv dist/gods-eye-view/cesium dist/cesium
+            rm -rf dist/gods-eye-view
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
